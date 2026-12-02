@@ -77,6 +77,7 @@ app.post("/connect/token", handleToken);
 
 // UserInfo
 app.get("/connect/userinfo", handleUserInfo);
+app.post("/connect/userinfo", handleUserInfo); // eFaas also accepts POST; javaabu/efaas-socialite uses it
 
 // End session + check_session iframe (OIDC Session Management)
 app.get("/connect/endsession", handleEndSession);
