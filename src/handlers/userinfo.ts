@@ -1,9 +1,9 @@
 import type { AppContext } from "../config.ts";
 import { ACCESS_TOKEN_AUDIENCE } from "../config.ts";
+import { photoBase64 } from "../oidc/avatar.ts";
 import { buildUserClaims, verifyToken } from "../oidc/index.ts";
 import { MOCK_USERS } from "../store/users.ts";
 import type { MockUser } from "../types.ts";
-import { PLACEHOLDER_PHOTO_SVG } from "../views/index.ts";
 
 /**
  * Resolves the user and scopes from a valid Bearer access token, or returns
@@ -55,7 +55,6 @@ export async function handleUserPhoto(c: AppContext) {
       403,
     );
   }
-  return c.body(PLACEHOLDER_PHOTO_SVG, 200, {
-    "Content-Type": "image/svg+xml",
-  });
+  // eFaas returns the photo as base64 inside JSON, not as an image body.
+  return c.json({ data: { photo: photoBase64(auth.user) } });
 }

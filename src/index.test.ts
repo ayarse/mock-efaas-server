@@ -192,9 +192,20 @@ describe("userinfo and photo", () => {
 
     const sub = "21be85ed-951a-4cc9-ac27-16924b4a6136";
     expect((await call(`/api/user/photo/${sub}`)).status).toBe(401);
-    expect(
-      (await get(`/api/user/photo/${sub}`, body.access_token ?? "")).status,
-    ).toBe(200);
+    const photo = await get(`/api/user/photo/${sub}`, body.access_token ?? "");
+    expect(photo.status).toBe(200);
+    // Like eFaas: base64 image inside JSON. A PNG starts with \x89PNG.
+    const { data } = (await photo.json()) as { data: { photo: string } };
+    expect(Buffer.from(data.photo, "base64").subarray(1, 4).toString()).toBe(
+      "PNG",
+    );
+
+    // eFaas also serves userinfo over POST (javaabu/efaas-socialite uses it).
+    const posted = await call("/connect/userinfo", {
+      method: "POST",
+      headers: { Authorization: `Bearer ${body.access_token}` },
+    });
+    expect(posted.status).toBe(200);
   });
 });
 
